@@ -26,7 +26,7 @@ namespace TCEduAPIWebApp.Models
 
         [Required]
         public int UserStoryId { get; set; }
-        public UserStory UserStory { get; set; } = null!;
+        public UserStory? UserStory { get; set; }
         public int? SubmissionId { get; set; }
         public Submission? Submission { get; set; }
     }

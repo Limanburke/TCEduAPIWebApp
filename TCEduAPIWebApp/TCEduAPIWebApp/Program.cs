@@ -3,21 +3,23 @@ using Microsoft.EntityFrameworkCore;
 using System.Text.Json.Serialization;
 using TCEduAPIWebApp.Data;
 using TCEduAPIWebApp.Models;
+using TCEduAPIWebApp.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddDbContext<TCEduDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-builder.Services.AddIdentity<User, IdentityRole<int>>(options =>
+builder.Services.AddAuthorization();
+
+builder.Services.AddIdentityApiEndpoints<User>(options =>
 {
     options.Password.RequireDigit = false;
     options.Password.RequiredLength = 4;
     options.Password.RequireNonAlphanumeric = false;
     options.Password.RequireUppercase = false;
 })
-.AddEntityFrameworkStores<TCEduDbContext>()
-.AddDefaultTokenProviders();
+.AddRoles<IdentityRole<int>>().AddEntityFrameworkStores<TCEduDbContext>();
 
 // Add services to the container.
 builder.Services.AddRazorPages();
@@ -28,6 +30,8 @@ builder.Services.AddControllers()
         options.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles;
         options.JsonSerializerOptions.WriteIndented = true;
     });
+
+builder.Services.AddScoped<IDataPortServiceFactory<TestCase>, DataPortServiceFactory>();
 
 var app = builder.Build();
 
@@ -55,6 +59,8 @@ app.UseAuthorization();
 
 app.MapRazorPages();
 app.MapControllers();
+
+app.MapIdentityApi<User>();
 
 using (var scope = app.Services.CreateScope())
 {

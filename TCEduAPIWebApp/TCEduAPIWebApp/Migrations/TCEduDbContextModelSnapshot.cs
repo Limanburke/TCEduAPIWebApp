@@ -422,6 +422,9 @@ namespace TCEduAPIWebApp.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<int?>("AssigneeId")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Description")
                         .HasColumnType("text");
 
@@ -434,6 +437,8 @@ namespace TCEduAPIWebApp.Migrations
                         .HasColumnType("character varying(200)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("AssigneeId");
 
                     b.HasIndex("ProjectId");
 
@@ -586,11 +591,17 @@ namespace TCEduAPIWebApp.Migrations
 
             modelBuilder.Entity("TCEduAPIWebApp.Models.UserStory", b =>
                 {
+                    b.HasOne("TCEduAPIWebApp.Models.User", "Assignee")
+                        .WithMany()
+                        .HasForeignKey("AssigneeId");
+
                     b.HasOne("TCEduAPIWebApp.Models.Project", "Project")
                         .WithMany("UserStories")
                         .HasForeignKey("ProjectId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Assignee");
 
                     b.Navigation("Project");
                 });

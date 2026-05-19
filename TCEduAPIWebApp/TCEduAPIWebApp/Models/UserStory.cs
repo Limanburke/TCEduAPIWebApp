@@ -15,8 +15,11 @@ namespace TCEduAPIWebApp.Models
 
         [Required]
         public int ProjectId { get; set; }
-        public Project Project { get; set; } = null!;
+        public Project? Project { get; set; }
 
         public ICollection<TestCase> TestCases { get; set; } = new List<TestCase>();
+
+        public int? AssigneeId { get; set; }
+        public User? Assignee { get; set; }
     }
 }

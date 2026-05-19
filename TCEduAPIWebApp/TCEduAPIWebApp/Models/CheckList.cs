@@ -16,10 +16,10 @@ namespace TCEduAPIWebApp.Models
 
         [Required]
         public int UserId { get; set; }
-        public User User { get; set; } = null!;
+        public User? User { get; set; }
 
         [Required]
         public int UserStoryId { get; set; }
-        public UserStory UserStory { get; set; } = null!;
+        public UserStory? UserStory { get; set; }
     }
 }
