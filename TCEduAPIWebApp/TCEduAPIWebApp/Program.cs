@@ -4,6 +4,7 @@ using System.Text.Json.Serialization;
 using TCEduAPIWebApp.Data;
 using TCEduAPIWebApp.Models;
 using TCEduAPIWebApp.Services;
+using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 

@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 using System.Text;
 
 namespace TCEduAPIWebApp.Models
@@ -15,11 +16,16 @@ namespace TCEduAPIWebApp.Models
 
         [Required]
         public int ProjectId { get; set; }
+
+        [JsonIgnore]
         public Project? Project { get; set; }
 
+        [JsonIgnore]
         public ICollection<TestCase> TestCases { get; set; } = new List<TestCase>();
 
         public int? AssigneeId { get; set; }
+
+        [JsonIgnore]
         public User? Assignee { get; set; }
     }
 }
