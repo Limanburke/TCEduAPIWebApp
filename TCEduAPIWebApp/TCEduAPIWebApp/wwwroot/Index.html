@@ -1,0 +1,80 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>TCEdu platform - Projects</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+
+        #editForm {
+            display: none;
+            margin-top: 20px;
+            padding: 10px;
+            border: 1px dashed #ccc;
+        }
+
+        .header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="header-row">
+        <h1>TCEdu platform: Projects</h1>
+        <button onclick="logout()" style="padding: 5px 15px; cursor: pointer;">Logout</button>
+    </div>
+    <h3>Add new project</h3>
+    <form action="javascript:void(0);" method="POST" onsubmit="addProject()">
+        <input type="text" id="add-title" placeholder="Project name" required>
+        <input type="text" id="add-description" placeholder="Project description">
+        <input type="submit" value="Add Project">
+    </form>
+    <div id="editForm">
+        <h3>Edit project</h3>
+        <form action="javascript:void(0);" onsubmit="updateProject()">
+            <input type="hidden" id="edit-id">
+            <input type="text" id="edit-title" required>
+            <input type="text" id="edit-description">
+            <input type="submit" value="Save">
+            <a href="javascript:void(0);" onclick="closeInput()">[Close]</a>
+        </form>
+    </div>
+    <table>
+        <tr>
+            <th>Title</th>
+            <th>Description</th>
+            <th>Actions</th>
+        </tr>
+        <tbody id="projects-table"></tbody>
+    </table>
+    <script src="js/auth.js"></script>
+    <script src="js/projects.js"></script>
+    <script type="text/javascript">
+        if (!localStorage.getItem('accessToken'))
+        {
+            window.location.href = '/login.html';
+        }
+        else
+        {
+            getProjects();
+        }
+    </script>
+</body>
+</html>

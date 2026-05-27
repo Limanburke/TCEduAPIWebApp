@@ -1,3 +1,4 @@
+using DocumentFormat.OpenXml.Spreadsheet;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -22,30 +23,59 @@ public class ProjectsController : ControllerBase
 
     // GET: api/Project
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<Project>>> GetProjects(string? searchQuery)
+    public async Task<IActionResult> GetProjects(string? searchQuery)
     {
-        var query = _context.Projects.AsQueryable();
+        var userIdString = _userManager.GetUserId(User);
+        if (userIdString == null) 
+        { 
+            return Unauthorized();
+        }
+        var userId = int.Parse(userIdString);
 
+        var query = _context.Projects.AsQueryable();
         if (!string.IsNullOrWhiteSpace(searchQuery))
         {
             query = query.Where(p => p.Name.Contains(searchQuery));
         }
 
-        return await query.ToListAsync();
+        var projectsWithRoles = await query.Select(p => new
+        {
+            p.Id,
+            name = p.Name,
+            p.Description,
+            role = _context.UserProjects.Where(up => up.ProjectId == p.Id && up.UserId == userId).Select(up => up.Role.ToString())
+                                                                                                 .FirstOrDefault()
+        }).ToListAsync();
+
+        return Ok(projectsWithRoles);
     }
 
     // GET: api/Project/5
     [HttpGet("{id}")]
     public async Task<ActionResult<Project>> GetProject(int id)
     {
-        var project = await _context.Projects.FindAsync(id);
+        var userIdString = _userManager.GetUserId(User);
+        if (userIdString == null)
+        {
+            return Unauthorized();
+        }
+        var userId = int.Parse(userIdString);
+
+        var project = await _context.Projects.Where(p => p.Id == id).Select(p => new
+        {
+            p.Id,
+            name = p.Name,
+            p.Description,
+            role = _context.UserProjects.Where(up => up.ProjectId == p.Id && up.UserId == userId).Select(up => up.Role.ToString())
+                                                                                                 .FirstOrDefault()
+        }).FirstOrDefaultAsync();
 
         if (project == null)
         {
             return NotFound();
         }
 
-        return project;
+        return Ok(project);
     }
 
     [HttpGet("{projectId}/statistics")]
